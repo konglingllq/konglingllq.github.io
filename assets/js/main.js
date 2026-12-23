@@ -331,4 +331,65 @@
   /* ---------- 10. 年份 ---------- */
   var yearEl = doc.getElementById('year');
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+  /* ---------- 11. GitHub 实时统计（公开数据，1 小时缓存，限流时回退静态值） ---------- */
+  var GH_USER = 'konglingllq';
+  var GH_STATS_KEY = 'gh-stats-' + GH_USER;
+  var ghEls = {
+    repos: doc.querySelector('[data-gh="repos"]'),
+    followers: doc.querySelector('[data-gh="followers"]'),
+    age: doc.querySelector('[data-gh="age"]')
+  };
+
+  function yearsSince(iso) {
+    var then = new Date(iso).getTime();
+    if (!then) return null;
+    return Math.max(0, Math.floor((Date.now() - then) / (365.25 * 24 * 3600 * 1000)));
+  }
+
+  function renderGhStats(data) {
+    if (!data) return;
+    if (ghEls.repos && typeof data.public_repos === 'number') {
+      ghEls.repos.textContent = String(data.public_repos);
+    }
+    if (ghEls.followers && typeof data.followers === 'number') {
+      ghEls.followers.textContent = String(data.followers);
+    }
+    if (ghEls.age) {
+      var yrs = yearsSince(data.created_at);
+      if (yrs !== null) ghEls.age.textContent = String(yrs);
+    }
+  }
+
+  function fetchGhStats() {
+    if (!window.fetch) return;
+    try {
+      var cached = JSON.parse(localStorage.getItem(GH_STATS_KEY) || 'null');
+      if (cached && cached.data && Date.now() - cached.ts < 3600000) {
+        renderGhStats(cached.data);
+        return;
+      }
+    } catch (e) {
+      /* localStorage 不可用时直接走网络 */
+    }
+
+    fetch('https://api.github.com/users/' + GH_USER)
+      .then(function (res) {
+        return res.ok ? res.json() : null;
+      })
+      .then(function (data) {
+        if (!data || typeof data.public_repos !== 'number') return;
+        renderGhStats(data);
+        try {
+          localStorage.setItem(GH_STATS_KEY, JSON.stringify({ ts: Date.now(), data: data }));
+        } catch (e) {
+          /* 忽略写入失败 */
+        }
+      })
+      .catch(function () {
+        /* 限流或离线时保留页面上的静态数值 */
+      });
+  }
+
+  if (ghEls.repos || ghEls.followers || ghEls.age) fetchGhStats();
 })();
