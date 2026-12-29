@@ -21,6 +21,8 @@
 ```
 personal-homepage/
 ├── index.html          # 页面结构（占位内容已用 TODO 标注）
+├── reading/
+│   └── how-to-read-a-book.html  # 读书笔记：《如何阅读一本书》精华总结（单文件、可交互）
 ├── .nojekyll           # 跳过 GitHub Pages 的 Jekyll 处理
 └── assets/
     ├── css/style.css   # 全部样式（设计 Token 在文件开头，改主题色从这里入手）
@@ -28,6 +30,10 @@ personal-homepage/
     ├── avatar.svg      # 头像占位图（可换成你的照片）
     └── favicon.svg     # 站点图标
 ```
+
+## 📚 读书笔记
+
+- **[《如何阅读一本书》精华总结](https://konglingllq.github.io/reading/how-to-read-a-book.html)** —— 四层阅读法、分析阅读 15 条规则、四周学习路径与自测清单；单文件 HTML，无外部依赖，可离线打开。
 
 ## 🚀 部署到 GitHub Pages
 

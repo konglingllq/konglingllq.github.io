@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>《如何阅读一本书》精华总结 · 四层阅读法</title>
+<style>
+  :root {
+    --paper: #f5f1e8;
+    --surface: #fffdf8;
+    --soft: #fbf8f1;
+    --ink: #23261f;
+    --muted: #6c6c60;
+    --line: #e3dccb;
+    --accent: #b4462a;
+    --accent-dark: #8f3520;
+    --accent-soft: #f7e7de;
+    --accent-line: #e8c0aa;
+    --green: #2f6b57;
+    --green-soft: #e4efe9;
+    --green-line: #9cc7b4;
+    --gold: #8a5e0d;
+    --gold-soft: #f6ecd2;
+    --gold-line: #dcc07a;
+    --radius: 16px;
+    --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 82px; }
+  body {
+    margin: 0;
+    background-color: var(--paper);
+    background-image: radial-gradient(rgba(35, 38, 31, 0.045) 1px, transparent 1px);
+    background-size: 22px 22px;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { width: min(1120px, 100%); margin: 0 auto; padding: 0 24px; }
+  a { color: var(--accent-dark); }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(245, 241, 232, 0.9);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 18px; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-weight: 700; font-size: 16px; white-space: nowrap; text-decoration: none; color: var(--ink); }
+  .brand-mark { width: 24px; height: 24px; border-radius: 7px; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 12px; font-family: var(--sans); font-weight: 700; flex: none; }
+  .nav { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { text-decoration: none; color: var(--muted); font-size: 13.5px; padding: 6px 10px; border-radius: 999px; white-space: nowrap; transition: background 0.2s, color 0.2s; }
+  .nav a:hover { color: var(--ink); background: rgba(35, 38, 31, 0.06); }
+  .nav a.active { color: var(--accent-dark); background: var(--accent-soft); font-weight: 600; }
+
+  .hero { padding: 56px 0 10px; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 12.5px; letter-spacing: 0.14em; color: var(--accent-dark); font-weight: 700; margin-bottom: 14px; }
+  .eyebrow::before { content: ""; width: 28px; height: 2px; background: var(--accent); display: inline-block; }
+  .hero h1 { font-family: var(--serif); font-size: clamp(40px, 6vw, 68px); line-height: 1.12; margin: 0 0 14px; letter-spacing: 0.02em; }
+  .hero h1 span { color: var(--accent); }
+  .hero-meta { color: var(--muted); font-size: 15px; margin: 0 0 26px; }
+  .hero-meta strong { color: var(--ink); font-weight: 600; }
+
+  .thesis { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 28px 32px; box-shadow: 0 12px 32px rgba(60, 45, 20, 0.06); }
+  .thesis::before { content: "“"; position: absolute; right: 24px; top: -34px; font-family: var(--serif); font-size: 170px; line-height: 1; color: var(--accent-soft); pointer-events: none; }
+  .thesis-label { position: relative; z-index: 1; font-size: 12px; letter-spacing: 0.14em; color: var(--accent-dark); font-weight: 700; margin-bottom: 6px; }
+  .thesis p { position: relative; z-index: 1; margin: 0; font-family: var(--serif); font-size: clamp(20px, 2.5vw, 27px); font-weight: 700; line-height: 1.55; }
+  .thesis em { font-style: normal; color: var(--accent-dark); background: linear-gradient(transparent 62%, var(--accent-soft) 62%); padding: 0 2px; }
+  .thesis small { position: relative; z-index: 1; display: block; margin-top: 12px; font-family: var(--sans); font-size: 14px; font-weight: 400; color: var(--muted); line-height: 1.7; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
+  .stat { display: flex; align-items: center; gap: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 22px; }
+  .stat-num { font-family: var(--serif); font-size: 38px; font-weight: 800; color: var(--accent); line-height: 1; flex: none; }
+  .stat-name { font-weight: 700; font-size: 15px; line-height: 1.4; }
+  .stat-desc { color: var(--muted); font-size: 13px; margin-top: 2px; line-height: 1.5; }
+
+  .toc { margin-top: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 22px 24px; }
+  .toc-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin-bottom: 14px; }
+  .toc-title { font-weight: 700; font-size: 15px; }
+  .legend { display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .toc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .toc-item { display: flex; flex-direction: column; gap: 5px; text-decoration: none; color: var(--ink); background: var(--soft); border: 1px solid var(--line); border-radius: 13px; padding: 12px 14px; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; }
+  .toc-item:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 8px 18px rgba(60, 45, 20, 0.08); }
+  .toc-item .no { font-size: 11px; letter-spacing: 0.1em; color: var(--muted); font-weight: 600; }
+  .toc-item .name { font-weight: 700; font-size: 14.5px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .toc-item.core { background: var(--accent-soft); border-color: var(--accent-line); }
+  .toc-item.key { background: var(--gold-soft); border-color: var(--gold-line); }
+  .toc-item.plain { background: var(--green-soft); border-color: var(--green-line); }
+
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; line-height: 1.5; padding: 3px 10px; border-radius: 999px; white-space: nowrap; letter-spacing: 0.02em; }
+  .badge-core { background: var(--accent); color: #fff; }
+  .badge-key { background: var(--gold-soft); color: var(--gold); border: 1px solid var(--gold-line); }
+  .badge-apply { background: var(--green-soft); color: var(--green); border: 1px solid var(--green-line); }
+  .badge-check { background: #fff; color: var(--green); border: 1px solid var(--green-line); }
+
+  .module { padding: 26px 0 4px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 34px 38px 38px; box-shadow: 0 8px 26px rgba(60, 45, 20, 0.045); }
+  .module--core .panel { border: 2px solid var(--accent); background: linear-gradient(180deg, #fff7f1 0%, var(--surface) 150px); box-shadow: 0 16px 38px rgba(180, 70, 42, 0.12); }
+  .module--key .panel { border: 2px solid var(--gold-line); background: linear-gradient(180deg, #fffaf0 0%, var(--surface) 150px); box-shadow: 0 16px 38px rgba(138, 94, 13, 0.1); }
+  .module-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+  .module-no { font-family: var(--serif); font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: var(--accent); }
+  .module-title { margin: 0; font-family: var(--serif); font-size: clamp(24px, 3vw, 32px); font-weight: 800; line-height: 1.3; letter-spacing: 0.01em; }
+  .module-sub { margin: 6px 0 22px; color: var(--muted); font-size: 15px; max-width: 76ch; }
+
+  .claim-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .claim { background: var(--soft); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; }
+  .claim h3 { margin: 0 0 6px; font-size: 17px; }
+  .claim p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  .note { display: flex; gap: 12px; align-items: flex-start; margin-top: 16px; background: var(--accent-soft); border-radius: 14px; padding: 14px 18px; font-size: 14.5px; line-height: 1.65; }
+  .note b { color: var(--accent-dark); white-space: nowrap; }
+
+  .q-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .q-card { display: flex; flex-direction: column; background: var(--soft); border: 1px solid var(--line); border-radius: 16px; padding: 20px 18px 18px; }
+  .q-num { font-family: var(--serif); font-size: 34px; font-weight: 800; line-height: 1; color: var(--accent); margin-bottom: 12px; }
+  .q-card h3 { margin: 0 0 4px; font-size: 15px; color: var(--accent-dark); letter-spacing: 0.04em; }
+  .q-main { margin: 0 0 12px; font-size: 15px; font-weight: 700; line-height: 1.5; flex: 1; }
+  .q-action { margin: 0; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .q-action b { color: var(--accent-dark); font-weight: 600; }
+
+  .levels { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .level { display: flex; flex-direction: column; background: var(--soft); border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px 20px; }
+  .level-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .level-idx { font-family: var(--serif); font-size: 12.5px; letter-spacing: 0.14em; color: var(--muted); font-weight: 700; }
+  .level h3 { margin: 0 0 2px; font-family: var(--serif); font-size: 23px; font-weight: 800; }
+  .level-kicker { margin: 0 0 10px; font-size: 14px; color: var(--accent-dark); font-weight: 600; }
+  .level ul { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; font-size: 14.5px; }
+  .level li { position: relative; padding-left: 16px; }
+  .level li::before { content: ""; position: absolute; left: 2px; top: 0.68em; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); opacity: 0.75; }
+  .level-check { margin-top: auto; background: rgba(35, 38, 31, 0.045); border-radius: 10px; padding: 9px 12px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .level-check b { color: var(--ink); font-weight: 600; }
+  .level--core { grid-column: 1 / -1; background: linear-gradient(180deg, #fff5ee 0%, var(--soft) 100%); border: 2px solid var(--accent); box-shadow: 0 12px 28px rgba(180, 70, 42, 0.12); }
+  .level--core h3 { font-size: 27px; }
+  .stage-minis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0 14px; }
+  .stage-mini { background: var(--surface); border: 1px solid var(--accent-line); border-radius: 13px; padding: 13px 15px; }
+  .stage-mini-tag { display: block; font-size: 12px; font-weight: 700; color: var(--accent-dark); letter-spacing: 0.03em; margin-bottom: 3px; }
+  .stage-mini strong { display: block; font-family: var(--serif); font-size: 18px; margin-bottom: 3px; }
+  .stage-mini p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.55; }
+  .level-link { display: inline-block; margin-left: 8px; color: var(--accent-dark); font-weight: 700; text-decoration: none; border-bottom: 1px solid var(--accent-line); }
+  .level-link:hover { border-color: var(--accent-dark); }
+  .level--wide { grid-column: 1 / -1; }
+
+  .quote-strip { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; background: var(--accent-soft); border-radius: 14px; padding: 14px 18px; margin-bottom: 24px; font-size: 14.5px; line-height: 1.6; }
+  .quote-strip span { color: var(--accent-dark); font-weight: 700; white-space: nowrap; }
+  .quote-strip strong { font-weight: 700; }
+  .stage-block { margin-top: 24px; }
+  .stage-block:first-of-type { margin-top: 0; }
+  .stage-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
+  .stage-pill { background: var(--ink); color: #fff; font-family: var(--serif); font-weight: 800; font-size: 14.5px; padding: 4px 12px; border-radius: 8px; white-space: nowrap; }
+  .stage-title { margin: 0; font-family: var(--serif); font-size: 20px; font-weight: 800; }
+  .stage-range { color: var(--muted); font-size: 13px; }
+  .rules-grid { display: grid; gap: 12px; }
+  .rules-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .rules-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .rules-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .rule { display: flex; gap: 12px; align-items: flex-start; background: var(--soft); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .rule-num { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-family: var(--serif); font-weight: 800; font-size: 14px; }
+  .rule h4 { margin: 3px 0 2px; font-size: 15px; line-height: 1.45; }
+  .rule p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+  .rule--star { background: #fff2e9; border-color: var(--accent-line); }
+  .rule--star .rule-num { background: var(--accent-dark); }
+  .rule-flag { display: inline-block; margin-left: 6px; font-size: 11px; color: var(--accent-dark); background: var(--accent-soft); border-radius: 5px; padding: 1px 6px; vertical-align: 2px; font-weight: 700; font-family: var(--sans); }
+  .subgroup-title { margin: 18px 0 10px; font-size: 13.5px; font-weight: 700; color: var(--accent-dark); letter-spacing: 0.04em; }
+  .subgroup-title:first-of-type { margin-top: 0; }
+
+  .genre-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .genre { background: var(--soft); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+  .genre h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-family: var(--serif); font-size: 18px; font-weight: 800; }
+  .genre .glyph { font-family: var(--sans); font-size: 11.5px; font-weight: 700; color: var(--green); background: var(--green-soft); border-radius: 6px; padding: 2px 8px; letter-spacing: 0.04em; white-space: nowrap; }
+  .genre p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.65; }
+
+  .tools-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; }
+  .tool-card { background: var(--soft); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; }
+  .tool-card h3 { margin: 0 0 10px; font-family: var(--serif); font-size: 19px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .note-list { display: grid; }
+  .note-item { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: start; padding: 11px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+  .note-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .note-name { font-weight: 700; color: var(--accent-dark); }
+  .note-item p { margin: 0; color: var(--muted); }
+  .speed-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 14px; }
+  .speed-list li { position: relative; padding-left: 18px; color: var(--muted); }
+  .speed-list li::before { content: ""; position: absolute; left: 2px; top: 0.68em; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+  .speed-list b { color: var(--ink); font-weight: 600; }
+
+  .timeline { display: grid; gap: 12px; }
+  .step { display: grid; grid-template-columns: 124px 1fr; gap: 18px; align-items: start; background: var(--soft); border: 1px solid var(--line); border-radius: 16px; padding: 18px 22px; }
+  .step-when { display: flex; flex-direction: column; gap: 2px; }
+  .step-day { font-family: var(--serif); font-weight: 800; font-size: 15px; color: var(--accent-dark); white-space: nowrap; }
+  .step-idx { font-size: 11.5px; color: var(--muted); letter-spacing: 0.1em; font-weight: 700; }
+  .step h3 { margin: 0 0 4px; font-size: 16.5px; line-height: 1.5; }
+  .step p { margin: 0; font-size: 14px; color: var(--muted); }
+  .step ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
+  .step li { position: relative; padding-left: 16px; }
+  .step li::before { content: ""; position: absolute; left: 2px; top: 0.68em; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); opacity: 0.75; }
+  .step li b { color: var(--ink); font-weight: 600; }
+  .step--key { background: #fffaf0; border-color: var(--gold-line); }
+
+  .progress-wrap { margin: 4px 0 16px; }
+  .progress-info { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+  .progress-info strong { color: var(--green); font-size: 17px; font-family: var(--serif); }
+  .progress { height: 8px; background: rgba(47, 107, 87, 0.14); border-radius: 999px; overflow: hidden; }
+  .progress-bar { height: 100%; width: 0%; background: var(--green); border-radius: 999px; transition: width 0.35s ease; }
+  .check-list { display: grid; gap: 10px; }
+  .check-item { display: flex; gap: 12px; align-items: flex-start; background: var(--soft); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; cursor: pointer; transition: background 0.2s, border-color 0.2s; }
+  .check-item:hover { border-color: var(--green-line); }
+  .check-item input { flex: none; width: 18px; height: 18px; margin: 4px 0 0; accent-color: var(--green); cursor: pointer; }
+  .check-text { font-size: 14.5px; line-height: 1.65; }
+  .check-text b { font-weight: 600; }
+  .check-item.done { background: var(--green-soft); border-color: var(--green-line); }
+  .check-item.done .check-text { color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(47, 107, 87, 0.5); }
+
+  .reminders { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .reminders li { display: flex; gap: 12px; align-items: flex-start; background: var(--soft); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; font-size: 14.5px; }
+  .reminders .r-idx { flex: none; font-family: var(--serif); font-weight: 800; color: var(--accent); font-size: 18px; line-height: 1.4; width: 20px; }
+  .reminders b { font-weight: 600; }
+
+  .footer { padding: 34px 0 48px; text-align: center; color: var(--muted); font-size: 13px; }
+  .footer p { margin: 4px 0; }
+  .to-top { display: inline-block; margin-top: 10px; text-decoration: none; color: var(--accent-dark); font-weight: 600; font-size: 13px; padding: 6px 14px; border: 1px solid var(--accent-line); border-radius: 999px; background: var(--surface); }
+
+  @media (max-width: 960px) {
+    .toc-grid { grid-template-columns: repeat(2, 1fr); }
+    .q-grid { grid-template-columns: repeat(2, 1fr); }
+    .genre-grid { grid-template-columns: repeat(2, 1fr); }
+    .tools-grid { grid-template-columns: 1fr; }
+    .rules-grid.cols-4 { grid-template-columns: repeat(2, 1fr); }
+    .rules-grid.cols-3 { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 720px) {
+    .container { padding: 0 16px; }
+    .topbar-inner { height: 54px; gap: 10px; }
+    .brand span.brand-text { display: none; }
+    .hero { padding: 36px 0 6px; }
+    .thesis { padding: 22px 20px; }
+    .stats { grid-template-columns: 1fr; gap: 10px; }
+    .stat { padding: 14px 18px; }
+    .panel { padding: 24px 18px 26px; border-radius: 20px; }
+    .claim-grid { grid-template-columns: 1fr; }
+    .q-grid { grid-template-columns: 1fr; }
+    .levels { grid-template-columns: 1fr; }
+    .stage-minis { grid-template-columns: 1fr; }
+    .rules-grid.cols-2, .rules-grid.cols-3, .rules-grid.cols-4 { grid-template-columns: 1fr; }
+    .genre-grid { grid-template-columns: 1fr; }
+    .step { grid-template-columns: 1fr; gap: 8px; padding: 16px 18px; }
+    .step-when { flex-direction: row; align-items: baseline; gap: 10px; }
+    .note-item { grid-template-columns: 1fr; gap: 2px; }
+  }
+  @media print {
+    .topbar, .to-top { display: none; }
+    body { background: #fff; }
+    .panel, .thesis, .toc { box-shadow: none; }
+    .module { break-inside: avoid; }
+    .level, .rule, .step, .genre, .q-card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="#top" aria-label="回到顶部">
+      <span class="brand-mark">读</span>
+      <span class="brand-text">如何阅读一本书 · 精华总结</span>
+    </a>
+    <nav class="nav" aria-label="页面导航">
+      <a href="#core">核心主张</a>
+      <a href="#questions">四个问题</a>
+      <a href="#levels">四层阅读</a>
+      <a href="#rules">15 条规则</a>
+      <a href="#genres">不同读物</a>
+      <a href="#tools">读书工具</a>
+      <a href="#plan">学习路径</a>
+      <a href="#checklist">自测清单</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="container">
+      <div class="eyebrow">读书方法 · 经典精读笔记</div>
+      <h1>如何阅读<span>一本书</span></h1>
+      <p class="hero-meta"><strong>How to Read a Book</strong>　莫提默·J. 艾德勒 &amp; 查尔斯·范多伦 合著　·　1940 年初版，1972 年修订</p>
+
+      <div class="thesis">
+        <div class="thesis-label">一句话记住全书</div>
+        <p>阅读越主动，效果越好。真正的阅读，是<em>带着问题与作者对话</em>，主动把一本书的骨架搭出来。</p>
+        <small>全书只服务一种阅读目的：为“增进理解”而读——不只是消遣，也不只是获取资讯。</small>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-num">4</div>
+          <div>
+            <div class="stat-name">个阅读层次</div>
+            <div class="stat-desc">基础 → 检视 → 分析 → 主题，层层递进</div>
+          </div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">4</div>
+          <div>
+            <div class="stat-name">个基本问题</div>
+            <div class="stat-desc">任何一本书都值得先问的四问</div>
+          </div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">15</div>
+          <div>
+            <div class="stat-name">条分析阅读规则</div>
+            <div class="stat-desc">三个阶段：架构 → 诠释 → 评论</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toc">
+        <div class="toc-head">
+          <div class="toc-title">本页重点模块速览</div>
+          <div class="legend">
+            <span><span class="badge badge-core">★ 核心</span> 必读必掌握</span>
+            <span><span class="badge badge-key">★ 重点</span> 学习方法的关键</span>
+            <span><span class="badge badge-apply">应用</span> 按需查阅</span>
+            <span><span class="badge badge-check">验收</span> 自测检验</span>
+          </div>
+        </div>
+        <div class="toc-grid">
+          <a class="toc-item core" href="#core"><span class="no">01</span><span class="name">核心主张 <span class="badge badge-core">★ 核心</span></span></a>
+          <a class="toc-item core" href="#questions"><span class="no">02</span><span class="name">四个基本问题 <span class="badge badge-core">★ 核心</span></span></a>
+          <a class="toc-item key" href="#levels"><span class="no">03</span><span class="name">四层阅读法 <span class="badge badge-key">★ 重点</span></span></a>
+          <a class="toc-item core" href="#rules"><span class="no">04</span><span class="name">分析阅读 15 条 <span class="badge badge-core">★ 核心</span></span></a>
+          <a class="toc-item plain" href="#genres"><span class="no">05</span><span class="name">不同读物的读法 <span class="badge badge-apply">应用</span></span></a>
+          <a class="toc-item key" href="#tools"><span class="no">06</span><span class="name">两种读书工具 <span class="badge badge-key">★ 重点</span></span></a>
+          <a class="toc-item key" href="#plan"><span class="no">07</span><span class="name">四周学习路径 <span class="badge badge-key">★ 重点</span></span></a>
+          <a class="toc-item plain" href="#checklist"><span class="no">08</span><span class="name">自测清单 <span class="badge badge-check">验收</span></span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 核心主张 -->
+  <section class="module module--core" id="core">
+    <div class="container">
+      <div class="panel">
+        <div class="module-head">
+          <span class="module-no">01</span>
+          <h2 class="module-title">核心主张</h2>
+          <span class="badge badge-core">★ 核心模块 · 必读</span>
+        </div>
+        <p class="module-sub">先摆正阅读的姿态：读得多不等于读得懂，关键在于主动程度。</p>
+
+        <div class="claim-grid">
+          <div class="claim">
+            <h3>① 为“增进理解”而读</h3>
+            <p>阅读有三种目的：消遣、获取资讯、增进理解。这本书只教第三种——把一本书从“读不懂”读到“读懂”，让自己的理解力真正长一截。</p>
+          </div>
+          <div class="claim">
+            <h3>② 主动阅读：与作者对话</h3>
+            <p>读者要自己提问、自己找答案，而不是被动接收作者的结论。读得越主动，收获越大；阅读是跟一位缺席的老师学习，只能靠自己动脑。</p>
+          </div>
+        </div>
+
+        <div class="note">
+          <b>重点区分</b>
+          <span>“为获得资讯而读”只需记忆和浏览；“为增进理解而读”需要分析阅读与主题阅读。判断一本书值不值得下功夫，先看它能让你“多懂一点”还是只是“多知道一点”。</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 四个基本问题 -->
+  <section class="module module--core" id="questions">
+    <div class="container">
+      <div class="panel">
+        <div class="module-head">
+          <span class="module-no">02</span>
+          <h2 class="module-title">四个基本问题</h2>
+          <span class="badge badge-core">★ 核心模块 · 建议背下来</span>
+        </div>
+        <p class="module-sub">一个主动的读者，从翻开书到合上书，始终在追问这四个问题，并尝试自己回答它们。</p>
+
+        <div class="q-grid">
+          <div class="q-card">
+            <div class="q-num">01</div>
+            <h3>整体</h3>
+            <p class="q-main">这本书到底在谈什么？</p>
+            <p class="q-action"><b>对应动作：</b>给书分类、说出主旨、列出全书大纲、找出作者要解决的问题。</p>
+          </div>
+          <div class="q-card">
+            <div class="q-num">02</div>
+            <h3>细节</h3>
+            <p class="q-main">作者细部说了什么、怎么说的？</p>
+            <p class="q-action"><b>对应动作：</b>找关键字达成共识、圈关键句抓主旨、从文句关联中构建作者的论述。</p>
+          </div>
+          <div class="q-card">
+            <div class="q-num">03</div>
+            <h3>判断</h3>
+            <p class="q-main">这本书说得有道理吗？是全部有道理，还是部分有道理？</p>
+            <p class="q-action"><b>对应动作：</b>先读懂再评论；同意或反对都要讲得出理由与证据。</p>
+          </div>
+          <div class="q-card">
+            <div class="q-num">04</div>
+            <h3>关联</h3>
+            <p class="q-main">这本书跟我有什么关系？</p>
+            <p class="q-action"><b>对应动作：</b>决定是否采纳、是否行动，或围绕这个问题继续延伸阅读。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 四层阅读法 -->
+  <section class="module module--key" id="levels">
+    <div class="container">
+      <div class="panel">
+        <div class="module-head">
+          <span class="module-no">03</span>
+          <h2 class="module-title">四层阅读法</h2>
+          <span class="badge badge-key">★ 重点模块 · 全书骨架</span>
+        </div>
+        <p class="module-sub">四个层次层层递进，后一个层次包含前一个层次。先看清骨架（检视），再逐条读懂（分析），最后围绕主题多书对照（主题）。</p>
+
+        <div class="levels">
+          <div class="level">
+            <div class="level-top">
+              <span class="level-idx">LEVEL 01</span>
+              <span class="badge badge-apply">地基</span>
+            </div>
+            <h3>基础阅读</h3>
+            <p class="level-kicker">解决“字面上在说什么”</p>
+            <ul>
+              <li>认字词 → 懂句子 → 能连贯读完一段话。</li>
+              <li>通常在小学阶段完成；但读外文书、专业书卡住时，往往要回头补这一层。</li>
+              <li>读不下去时先分辨：是内容真的难，还是词汇、语法这些基本功不熟。</li>
+            </ul>
+            <div class="level-check"><b>检查标准：</b>不被字词卡住，能说出“它字面上写了什么”。</div>
+          </div>
+
+          <div class="level">
+            <div class="level-top">
+              <span class="level-idx">LEVEL 02</span>
+              <span class="badge badge-apply">筛选</span>
+            </div>
+            <h3>检视阅读</h3>
+            <p class="level-kicker">限定时间内判断：值不值得细读</p>
+            <ul>
+              <li><b>略读（系统性略读）：</b>书名、序言 → 目录 → 索引 → 出版者介绍 → 挑几章与主题相关的看 → 随手翻几页，尤其留意结尾。</li>
+              <li><b>粗读：</b>从头到尾快速翻一遍，遇到不懂的地方不停顿、不回头，只求一个整体印象。</li>
+              <li>检视阅读的结论可以是：这本书现在不适合我。</li>
+            </ul>
+            <div class="level-check"><b>检查标准：</b>能回答——这是哪一类书？全书在谈什么？值不值得再细读？</div>
+          </div>
+
+          <div class="level level--core">
+            <div class="level-top">
+              <span class="level-idx">LEVEL 03</span>
+              <span class="badge badge-core">★ 全书核心 · 必须掌握</span>
+            </div>
+            <h3>分析阅读</h3>
+            <p class="level-kicker">为“增进理解”而读的完整阅读：先搭骨架 → 再抠内容 → 最后评论</p>
+            <div class="stage-minis">
+              <div class="stage-mini">
+                <span class="stage-mini-tag">阶段一 · 规则 1–4</span>
+                <strong>架构全书</strong>
+                <p>分类 · 说主旨 · 列大纲 · 找问题</p>
+              </div>
+              <div class="stage-mini">
+                <span class="stage-mini-tag">阶段二 · 规则 5–8</span>
+                <strong>诠释内容</strong>
+                <p>关键字 · 关键句 · 构建论述 · 明确解答</p>
+              </div>
+              <div class="stage-mini">
+                <span class="stage-mini-tag">阶段三 · 规则 9–15</span>
+                <strong>公正评论</strong>
+                <p>先懂再评 · 理性礼貌 · 批评必须举证</p>
+              </div>
+            </div>
+            <div class="level-check"><b>检查标准：</b>能写出全书大纲、关键术语与主旨，并对作者提出有依据的赞同或反对。<a class="level-link" href="#rules">查看 15 条规则 ↓</a></div>
+          </div>
+
+          <div class="level level--wide">
+            <div class="level-top">
+              <span class="level-idx">LEVEL 04</span>
+              <span class="badge badge-apply">进阶</span>
+            </div>
+            <h3>主题阅读</h3>
+            <p class="level-kicker">围绕同一个主题同时读多本书：不围着某一本书转，而是以主题为中心搭一个中立的框架</p>
+            <ul>
+              <li>五步流程：<b>找相关章节 → 建立术语共识 → 厘清问题 → 界定议题 → 分析讨论。</b></li>
+              <li>只读与主题相关的部分，不必把每本书从头到尾读完。</li>
+              <li>各家观点并排对照，形成自己的结论，而不是只复述某一位作者。</li>
+            </ul>
+            <div class="level-check"><b>检查标准：</b>产出一页“辩证笔记”——各家在哪里一致、在哪里分歧、各自的理由是什么。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 分析阅读 15 条规则 -->
+  <section class="module module--core" id="rules">
+    <div class="container">
+      <div class="panel">
+        <div class="module-head">
+          <span class="module-no">04</span>
+          <h2 class="module-title">分析阅读：15 条规则</h2>
+          <span class="badge badge-core">★ 核心中的核心 · 全书最该掌握的部分</span>
+        </div>
+        <p class="module-sub">分析阅读分三个阶段、共 15 条规则，顺序不能乱：没搭好骨架、没读懂内容，就没有资格评论。</p>
+
+        <div class="quote-strip">
+          <span>一句话记住 15 条：</span>
+          <strong>先架构（1–4）→ 再诠释（5–8）→ 最后才评论（9–15）；没读懂之前，不评判。</strong>
+        </div>
+
+        <div class="stage-block">
+          <div class="stage-head">
+            <span class="stage-pill">阶段一</span>
+            <h3 class="stage-title">找出一本书在谈什么</h3>
+            <span class="stage-range">规则 1–4 · 搭骨架</span>
+          </div>
+          <div class="rules-grid cols-2">
+            <div class="rule">
+              <span class="rule-num">1</span>
+              <div><h4>给书分类</h4><p>依照书的种类与主题，判断它属于哪一类。</p></div>
+            </div>
+            <div class="rule">
+              <span class="rule-num">2</span>
+              <div><h4>说出全书主旨</h4><p>用最简短的一两句话，说清整本书在谈什么。</p></div>
+            </div>
+            <div class="rule">
+              <span class="rule-num">3</span>
+              <div><h4>列出全书大纲</h4><p>按顺序与关系，列出全书重要部分与各部分的大纲。</p></div>
+            </div>
+            <div class="rule">
+              <span class="rule-num">4</span>
+              <div><h4>找出作者的问题</h4><p>明确作者想解决什么问题、想回答哪些疑问。</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-block">
+          <div class="stage-head">
+            <span class="stage-pill">阶段二</span>
+            <h3 class="stage-title">诠释一本书的内容</h3>
+            <span class="stage-range">规则 5–8 · 抠内容</span>
+          </div>
+          <div class="rules-grid cols-2">
+            <div class="rule">
+              <span class="rule-num">5</span>
+              <div><h4>达成词义共识</h4><p>找出关键字，与作者在同一意义上使用它们。</p></div>
+            </div>
+            <div class="rule">
+              <span class="rule-num">6</span>
+              <div><h4>抓住作者的主旨</h4><p>找出关键句，弄明白作者在主张什么。</p></div>
+            </div>
+            <div class="rule">
+              <span class="rule-num">7</span>
+              <div><h4>构建作者的基本论述</h4><p>从相关文句的关联中，把作者的论证推出来。</p></div>
+            </div>
+            <div class="rule">
+              <span class="rule-num">8</span>
+              <div><h4>确定解决方案</h4><p>作者解决了哪些问题？哪些还没有解决？</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-block">
+          <div class="stage-head">
+            <span class="stage-pill">阶段三</span>
+            <h3 class="stage-title">公正地评论一本书</h3>
+            <span class="stage-range">规则 9–15 · 先懂再评，批评要举证</span>
+          </div>
+
+          <div class="subgroup-title">评论的礼节（规则 9–11）</div>
+          <div class="rules-grid cols-3">
+            <div class="rule rule--star">
+              <span class="rule-num">9</span>
+              <div><h4>先懂再评<span class="rule-flag">最该记住</span></h4><p>说不出“我懂了”的证据之前，不轻易同意或反对。</p></div>
+            </div>
+            <div class="rule">
+              <span class="rule-num">10</span>
+              <div><h4>理性讨论</h4><p>不争强好胜，不为反对而反对。</p></div>
+            </div>
+            <div class="rule">
+              <span class="rule-num">11</span>
+              <div><h4>区分知识与观点</h4><p>批评要基于理由，而不是个人喜好。</p></div>
+            </div>
+          </div>
+
+          <div class="subgroup-title">批评的四个依据（规则 12–15）—— 任意一条都要拿得出证据</div>
+          <div class="rules-grid cols-4">
+            <div class="rule">
+              <span class="rule-num">12</span>
+              <div><h4>知识不足</h4><p>作者缺少与问题相关的重要知识。</p></div>
+            </div>
+            <div class="rule">
+              <span class="rule-num">13</span>
+              <div><h4>知识错误</h4><p>作者的事实或依据不正确。</p></div>
+            </div>
+            <div class="rule">
+              <span class="rule-num">14</span>
+              <div><h4>不合逻辑</h4><p>作者的推论存在错误。</p></div>
+            </div>
+            <div class="rule">
+              <span class="rule-num">15</span>
+              <div><h4>分析不完整</h4><p>作者没有解决自己提出的全部问题。</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 不同读物的读法 -->
+  <section class="module" id="genres">
+    <div class="container">
+      <div class="panel">
+        <div class="module-head">
+          <span class="module-no">05</span>
+          <h2 class="module-title">不同读物的读法</h2>
+          <span class="badge badge-apply">应用模块 · 按需查阅</span>
+        </div>
+        <p class="module-sub">第 13–19 章：分析阅读的规则不能生搬硬套，不同种类的书要用不同的读法。</p>
+
+        <div class="genre-grid">
+          <div class="genre">
+            <h3>实用类书 <span class="glyph">第13章</span></h3>
+            <p>问清作者的目的与手段；读完要回答“我是否认同，愿不愿意照着做”。</p>
+          </div>
+          <div class="genre">
+            <h3>想象文学 <span class="glyph">第14–15章</span></h3>
+            <p>目的在体验而非获取知识；不要像读论说书那样找主旨和论证，先沉浸其中，再谈感受与评价。</p>
+          </div>
+          <div class="genre">
+            <h3>历史书 <span class="glyph">第16章</span></h3>
+            <p>对同一事件多读几个版本、几位作者，比较彼此的差异与立场。</p>
+          </div>
+          <div class="genre">
+            <h3>科学与数学 <span class="glyph">第17章</span></h3>
+            <p>抓住专有术语与论证过程，弄清结论是怎么一步步推出来的。</p>
+          </div>
+          <div class="genre">
+            <h3>哲学书 <span class="glyph">第18章</span></h3>
+            <p>回到它要回答的根本问题，检验前提与推理，而不只是记住观点。</p>
+          </div>
+          <div class="genre">
+            <h3>社会科学 <span class="glyph">第19章</span></h3>
+            <p>术语最容易被不同作者混用，且常跨学科——因此尤其需要主题阅读。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 两种读书工具 -->
+  <section class="module module--key" id="tools">
+    <div class="container">
+      <div class="panel">
+        <div class="module-head">
+          <span class="module-no">06</span>
+          <h2 class="module-title">两种贯穿全书的读书工具</h2>
+          <span class="badge badge-key">★ 重点模块 · 动手就用</span>
+        </div>
+        <p class="module-sub">做笔记是把“读过”变成“读懂”的方式；速度控制则决定你把力气花在哪里。</p>
+
+        <div class="tools-grid">
+          <div class="tool-card">
+            <h3>三种笔记</h3>
+            <div class="note-list">
+              <div class="note-item">
+                <span class="note-name">结构笔记</span>
+                <p>检视阅读时用：记录全书的架构与大纲（可写在目录页）。</p>
+              </div>
+              <div class="note-item">
+                <span class="note-name">概念笔记</span>
+                <p>分析阅读时用：记录术语、主旨与论述（可写在书后空白页）。</p>
+              </div>
+              <div class="note-item">
+                <span class="note-name">辩证笔记</span>
+                <p>主题阅读时用：把不同作者的观点并排对照（单独一页纸）。</p>
+              </div>
+            </div>
+          </div>
+          <div class="tool-card">
+            <h3>速度控制</h3>
+            <ul class="speed-list">
+              <li><b>该快则快，该慢则慢</b>：不要用同一种速度读所有书。</li>
+              <li><b>检视时扫读</b>：快速抓骨架，不必逐字。</li>
+              <li><b>分析时慢读</b>：在关键处停下来，想清楚再往下。</li>
+              <li><b>慢不该慢到不值得，快不该快到糊涂。</b></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 四周学习路径 -->
+  <section class="module module--key" id="plan">
+    <div class="container">
+      <div class="panel">
+        <div class="module-head">
+          <span class="module-no">07</span>
+          <h2 class="module-title">学习路径：四周计划</h2>
+          <span class="badge badge-key">★ 重点模块 · 从今天就能开始</span>
+        </div>
+        <p class="module-sub">这也是一本“实用类”的书：检验学会的标准不是背出 15 条规则，而是你的阅读行为真的变了。</p>
+
+        <div class="timeline">
+          <div class="step">
+            <div class="step-when">
+              <span class="step-day">第 1–2 天</span>
+              <span class="step-idx">STEP 01</span>
+            </div>
+            <div>
+              <h3>先用检视阅读读这本书</h3>
+              <p>读序言与目录，翻每章开头结尾，回答“全书在讲什么、哪几章对我最有用”。先别急着背规则。</p>
+            </div>
+          </div>
+
+          <div class="step step--key">
+            <div class="step-when">
+              <span class="step-day">第 1–2 周</span>
+              <span class="step-idx">STEP 02</span>
+            </div>
+            <div>
+              <h3>精读核心部分（第 1–12 章）<span class="badge badge-core">★ 最花力气</span></h3>
+              <p>重点看：第 2 章（四个问题与阅读层次）、第 5 章（做一个自我要求的读者）、第 6–11 章（分析阅读 15 条规则）。</p>
+              <ul>
+                <li>每章用自己的话写 <b>3–5 句摘要</b>；</li>
+                <li>把 <b>15 条规则抄成一页清单</b>，读完一篇文章或一章就对照着用一次；</li>
+                <li>挑一本正在读的非虚构书，完整做一次分析阅读，产出<b>“大纲＋主旨＋我的评论”一页纸</b>。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-when">
+              <span class="step-day">第 3 周</span>
+              <span class="step-idx">STEP 03</span>
+            </div>
+            <div>
+              <h3>按需读第 13–19 章</h3>
+              <p>只精读你最常读的那一类（实用书 / 文学 / 历史 / 科学 / 哲学 / 社科），其余略读即可。</p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-when">
+              <span class="step-day">第 4 周起</span>
+              <span class="step-idx">STEP 04</span>
+            </div>
+            <div>
+              <h3>做一次小型主题阅读（第 20–21 章）</h3>
+              <p>围绕一个你真正关心的问题，选 3–5 本书，按五步流程产出一页辩证笔记。</p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-when">
+              <span class="step-day">此后</span>
+              <span class="step-idx">STEP 05</span>
+            </div>
+            <div>
+              <h3>把方法变成习惯</h3>
+              <p>读书前先过一遍四个基本问题（做成书签）；读书必动笔——划线、批注、写结构笔记与概念笔记。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 自测清单 -->
+  <section class="module" id="checklist">
+    <div class="container">
+      <div class="panel">
+        <div class="module-head">
+          <span class="module-no">08</span>
+          <h2 class="module-title">自测清单</h2>
+          <span class="badge badge-check">验收模块 · 勾选看进度</span>
+        </div>
+        <p class="module-sub">用四个可观察的行为，检验自己是否真的把方法学到了手。</p>
+
+        <div class="progress-wrap">
+          <div class="progress-info">
+            <span>已掌握 <strong id="doneCount">0</strong> / 4</span>
+            <span id="doneTip">慢慢来，先挑一条开始练</span>
+          </div>
+          <div class="progress" role="progressbar" aria-label="自测完成进度" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="progressBar">
+            <div class="progress-bar" id="progressFill"></div>
+          </div>
+        </div>
+
+        <div class="check-list">
+          <label class="check-item">
+            <input type="checkbox">
+            <span class="check-text"><b>检视快速判断：</b>拿到一本新书，经过 10–20 分钟检视阅读后，能说出它的类型、主旨，以及值不值得细读。</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox">
+            <span class="check-text"><b>脱书复述：</b>读完一章，能合上书说出它的摘要与论证结构。</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox">
+            <span class="check-text"><b>有据评论：</b>赞同或反对一本书时，能明确指出依据（知识不足 / 知识错误 / 不合逻辑 / 分析不完整）。</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox">
+            <span class="check-text"><b>多书对照：</b>围绕一个问题，能把 3 本书的观点摆在一起，说清它们在哪里一致、在哪里分歧。</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 最后提醒 -->
+  <section class="module" id="reminders">
+    <div class="container">
+      <div class="panel">
+        <div class="module-head">
+          <span class="module-no">09</span>
+          <h2 class="module-title">最后三条提醒</h2>
+          <span class="badge badge-apply">提醒</span>
+        </div>
+        <ul class="reminders" style="margin-top: 20px;">
+          <li><span class="r-idx">1</span><span><b>不是每本书都值得分析阅读。</b>检视阅读的结论完全可以是“这本书现在不适合我”，这本身就是检视阅读的价值。</span></li>
+          <li><span class="r-idx">2</span><span><b>值得慢下来精读的，是能增进理解、略微超出你当前水平的书。</b>读“超越你头脑的书”，理解力才会增长。</span></li>
+          <li><span class="r-idx">3</span><span><b>阅读的最终目的是心智的成长</b>，而不是读完的数量。把四问、15 条规则、主题阅读五步反复用起来，方法才会长在身上。</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <p>依据莫提默·J. 艾德勒 &amp; 查尔斯·范多伦《如何阅读一本书》整理 · 学习复盘用</p>
+      <p>标记说明：★ 核心 = 必读必掌握　·　★ 重点 = 学习方法的关键　·　应用 / 验收 = 按需使用</p>
+      <a class="to-top" href="#top">回到顶部 ↑</a>
+    </div>
+  </footer>
+
+</main>
+
+<script>
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.nav a'));
+    var sections = links.map(function (link) {
+      return document.querySelector(link.getAttribute('href'));
+    }).filter(Boolean);
+
+    function setActive(id) {
+      links.forEach(function (link) {
+        link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+      });
+    }
+
+    if ('IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        });
+      }, { rootMargin: '-40% 0px -55% 0px', threshold: 0 });
+      sections.forEach(function (section) { observer.observe(section); });
+    }
+
+    var checks = Array.prototype.slice.call(document.querySelectorAll('.check-item input'));
+    var doneCount = document.getElementById('doneCount');
+    var doneTip = document.getElementById('doneTip');
+    var progressBar = document.getElementById('progressBar');
+    var progressFill = document.getElementById('progressFill');
+    var tips = ['慢慢来，先挑一条开始练', '已经上路了，继续', '掌握一半，不错', '只差最后一条了', '四条全部达成，方法已经长在身上'];
+
+    function updateProgress() {
+      var done = checks.filter(function (input) { return input.checked; }).length;
+      doneCount.textContent = String(done);
+      doneTip.textContent = tips[done];
+      progressBar.setAttribute('aria-valuenow', String(done));
+      progressFill.style.width = (done / checks.length * 100) + '%';
+      checks.forEach(function (input) {
+        input.closest('.check-item').classList.toggle('done', input.checked);
+      });
+    }
+
+    checks.forEach(function (input) {
+      input.addEventListener('change', updateProgress);
+    });
+    updateProgress();
+  })();
+</script>
+</body>
+</html>
