@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boris Cherny 的 12 条 Claude Code 实践 · 完整对照</title>
+<style>
+:root{
+  --bg:#f7f7f5;
+  --surface:#ffffff;
+  --surface-2:#f0efec;
+  --surface-3:#e8e6e1;
+  --text:#1b1b19;
+  --muted:#5f5e59;
+  --subtle:#8a8880;
+  --border:#dedcd6;
+  --border-strong:#c9c6bd;
+  --accent:#2f6f4f;
+  --accent-soft:#e4efe7;
+  --ok:#2f6f4f;
+  --ok-soft:#e4efe7;
+  --warn:#9a6212;
+  --warn-soft:#f7ecd8;
+  --err:#a33a2a;
+  --err-soft:#f7e6e2;
+  --info:#2b5f8f;
+  --info-soft:#e3edf6;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --radius:12px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#141413;
+    --surface:#1d1d1b;
+    --surface-2:#262623;
+    --surface-3:#2f2f2b;
+    --text:#eceae4;
+    --muted:#a8a69e;
+    --subtle:#807e77;
+    --border:#33332f;
+    --border-strong:#46463f;
+    --accent:#7fc9a1;
+    --accent-soft:#1e2f26;
+    --ok:#7fc9a1;
+    --ok-soft:#1e2f26;
+    --warn:#e0b063;
+    --warn-soft:#33291a;
+    --err:#e5907e;
+    --err-soft:#33201c;
+    --info:#8fbde4;
+    --info-soft:#1c2833;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:var(--sans);font-size:15px;line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+h1,h2,h3,h4{line-height:1.35;font-weight:600;letter-spacing:-0.01em}
+h1{font-size:clamp(26px,3.4vw,38px);margin:0 0 14px}
+h2{font-size:clamp(20px,2.4vw,26px);margin:0 0 6px}
+h3{font-size:17px;margin:0 0 8px}
+p{margin:0 0 12px}
+a{color:var(--info)}
+code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);padding:1px 6px;border-radius:5px;border:1px solid var(--border)}
+pre{font-family:var(--mono);font-size:12.5px;line-height:1.65;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;overflow-x:auto;margin:0 0 14px}
+pre code{background:none;border:0;padding:0}
+section{padding:52px 0;border-bottom:1px solid var(--border)}
+section:last-of-type{border-bottom:0}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--subtle);margin:0 0 8px}
+.lead{font-size:17px;color:var(--muted);max-width:78ch}
+.muted{color:var(--muted)}
+.subtle{color:var(--subtle)}
+.small{font-size:13px}
+
+/* hero */
+.hero{padding:64px 0 40px;border-bottom:1px solid var(--border);background:
+  radial-gradient(1200px 400px at 12% -10%,var(--accent-soft),transparent 65%)}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:28px 0 0}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.kpi .v{font-size:26px;font-weight:600;letter-spacing:-0.02em;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:12.5px;color:var(--muted);margin-top:2px}
+
+/* nav */
+nav.toc{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:9px;padding-bottom:9px}
+nav.toc a{white-space:nowrap;font-size:13.5px;color:var(--muted);text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid transparent}
+nav.toc a:hover{color:var(--text);background:var(--surface-2)}
+nav.toc a.on{color:var(--text);background:var(--surface);border-color:var(--border-strong)}
+
+/* tags */
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--border-strong);color:var(--muted);background:var(--surface)}
+.tag.ok{color:var(--ok);background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+.tag.warn{color:var(--warn);background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.tag.info{color:var(--info);background:var(--info-soft);border-color:color-mix(in srgb,var(--info) 35%,transparent)}
+.tag.acc{color:var(--accent);background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+
+/* coverage bar */
+.cover{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin:22px 0 12px}
+.cover button{
+  font:inherit;font-size:12px;padding:10px 4px;border-radius:9px;cursor:pointer;
+  border:1px solid var(--border-strong);background:var(--surface);color:var(--text);
+}
+.cover button.c{background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 40%,transparent);color:var(--ok)}
+.cover button.m{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 40%,transparent);color:var(--warn)}
+.cover button:hover{transform:translateY(-1px)}
+.legend{display:flex;gap:18px;font-size:13px;color:var(--muted);margin-bottom:6px}
+
+/* tables */
+.table{width:100%;border-collapse:collapse;font-size:14px;margin:14px 0 6px}
+.table th,.table td{border-bottom:1px solid var(--border);padding:9px 10px;text-align:left;vertical-align:top}
+.table th{font-weight:600;color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.05em}
+.table tbody tr:hover{background:var(--surface-2)}
+.table td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.table-scroll{overflow-x:auto}
+
+/* tip cards */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 20px}
+.filters button{font:inherit;font-size:13.5px;padding:7px 14px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);color:var(--muted);cursor:pointer}
+.filters button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.tip{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+.tip.hidden{display:none}
+.tip-head{display:flex;align-items:flex-start;gap:14px;width:100%;text-align:left;font:inherit;background:none;border:0;color:inherit;padding:16px 18px;cursor:pointer}
+.tip-no{flex:0 0 auto;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-variant-numeric:tabular-nums;font-weight:600;font-size:14px;border:1px solid var(--border-strong);background:var(--surface-2)}
+.tip.cov .tip-no{background:var(--ok-soft);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+.tip.miss .tip-no{background:var(--warn-soft);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.tip-t{flex:1;min-width:0}
+.tip-t h3{margin:0 0 3px}
+.tip-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tip-chev{flex:0 0 auto;color:var(--subtle);font-size:13px;padding-top:6px;transition:transform .18s}
+.tip.open .tip-chev{transform:rotate(90deg)}
+.tip-body{display:none;padding:0 18px 18px;border-top:1px solid var(--border)}
+.tip.open .tip-body{display:block}
+.quote{border-left:2px solid var(--border-strong);padding:2px 0 2px 14px;color:var(--muted);font-size:14px;margin:14px 0}
+.quote.en{font-family:var(--mono);font-size:12.5px;line-height:1.6}
+.tip-body h4{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--subtle);margin:18px 0 6px;font-weight:600}
+.tip-body ul{margin:0 0 10px;padding-left:20px}
+.tip-body li{margin-bottom:5px}
+
+/* prompt compare */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+@media (max-width:760px){.compare{grid-template-columns:1fr}}
+.pane{border:1px solid var(--border);border-radius:var(--radius);padding:16px;background:var(--surface)}
+.pane.bad{border-color:color-mix(in srgb,var(--err) 40%,transparent)}
+.pane.good{border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.pane h4{margin:0 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.pane p{font-family:var(--mono);font-size:12.5px;line-height:1.65;margin:0}
+
+/* stack diagram */
+.stackviz{display:grid;gap:10px;margin:18px 0}
+.sv-row{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:start}
+@media (max-width:700px){.sv-row{grid-template-columns:1fr}}
+.sv-label{font-size:13.5px;font-weight:600}
+.sv-label small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.sv-items{display:flex;flex-wrap:wrap;gap:8px}
+.sv-chip{font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);color:var(--muted)}
+.sv-chip b{color:var(--text);font-weight:600}
+
+/* correction list */
+.fix{display:grid;gap:10px;margin:16px 0}
+.fix-item{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+@media (max-width:760px){.fix-item{grid-template-columns:1fr}}
+.fix-item .cell{padding:13px 16px}
+.fix-item .cell:first-child{border-right:1px solid var(--border);background:var(--surface-2)}
+@media (max-width:760px){.fix-item .cell:first-child{border-right:0;border-bottom:1px solid var(--border)}}
+.fix-item .cell .lab{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--subtle);margin-bottom:5px}
+.fix-item .cell.a .lab{color:var(--warn)}
+.fix-item .cell.b .lab{color:var(--ok)}
+
+/* steps */
+.steps{counter-reset:s;list-style:none;margin:18px 0;padding:0}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:14px;padding:13px 0;border-bottom:1px solid var(--border)}
+.steps li:last-child{border-bottom:0}
+.steps li::before{content:counter(s);width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:600;background:var(--surface-2);border:1px solid var(--border-strong);color:var(--muted)}
+.steps li b{display:block}
+.steps li .cost{font-size:12px;color:var(--subtle)}
+
+.note{background:var(--info-soft);border:1px solid color-mix(in srgb,var(--info) 30%,transparent);border-radius:var(--radius);padding:14px 16px;font-size:14px;margin:16px 0}
+.note.warn{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 30%,transparent)}
+footer{padding:36px 0 60px;color:var(--muted);font-size:13.5px}
+footer ul{padding-left:20px}
+footer li{margin-bottom:5px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#top">总览</a>
+    <a href="#cover">覆盖对照</a>
+    <a href="#tips">12 条详解</a>
+    <a href="#mech">三条机制</a>
+    <a href="#prompt">提示词对照</a>
+    <a href="#fix">口径修正</a>
+    <a href="#plan">落地路径</a>
+    <a href="#src">来源</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <p class="eyebrow">X 长帖复原 · 12 条完整对照</p>
+    <h1>Boris Cherny 现在这样用 Claude Code</h1>
+    <p class="lead">
+      Claude Code 的创建者 2024 年造出这个工具，两年后重新写了一份「我今天怎么用」。12 条里没有一条是提示词技巧——
+      全部是把原本靠人的事，改成靠机制的事。这份对照把它和一篇只译了前 5 条的公众号文章并排摆在一起。
+    </p>
+    <div class="meta">
+      <span class="tag">原帖 · X 串帖 · 2026-12-23 19:36 UTC</span>
+      <span class="tag">标题 · This is how I use Claude Code today</span>
+      <span class="tag acc">对照 · 公众号《如何让 AI 长时间自主干活并自检》2026-12-25</span>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="v">12</div><div class="l">原帖实践条数</div></div>
+      <div class="kpi"><div class="v">5</div><div class="l">公众号已覆盖（正文 1–5）</div></div>
+      <div class="kpi"><div class="v">7</div><div class="l">完全缺失（6–12）</div></div>
+      <div class="kpi"><div class="v">3</div><div class="l">条压着三样东西：上下文·自证·无人值守</div></div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>一分钟抓住主线</h2>
+    <p class="lead">一年前他的用法是：一堆终端标签页、同仓库多份检出、每步点「允许」、提示词写清每一步。这一年他把整套推翻：</p>
+    <div class="compare">
+      <div class="pane bad">
+        <h4>旧：人盯每一步</h4>
+        <p>多标签页切来切去解阻塞<br>本地多份 checkout / worktree 要维护<br>笔记本要常开，并行 tsc 把机器搞崩<br>每条命令都点「是、是、是」<br>提示词逐条规定执行步骤</p>
+      </div>
+      <div class="pane good">
+        <h4>新：人只定目标与验收</h4>
+        <p>少数几个 Projects 并行，大任务整块下发<br>全部迁到云端，可无人值守跑几小时到几周<br>全程 Auto mode，第二个 Claude 当裁判<br>只说目标 + 数据来源 + 标准 + 频率<br>给 Claude 端到端自检的手段</p>
+      </div>
+    </div>
+    <div class="note">
+      <b>全文最重的一句在第 4 条：</b>“This might be the one tip that is still as relevant today as it was a year ago.”
+      给它一条能验证自己的路，是 12 条里唯一一条他明确说「一年后依然同样重要」的。
+      剩下的组织、上云、自动模式、排程，全是在给这条铺路——<b>能跑多久，取决于它能不能自己判断做对了没有。</b>
+    </div>
+  </div>
+</section>
+
+<section id="cover">
+  <div class="wrap">
+    <p class="eyebrow">覆盖对照</p>
+    <h2>公众号译了 5 条，漏了 7 条</h2>
+    <p class="lead">公众号正文 5 条与原帖第 1–5 条一一对应、顺序一致；其附录是转述而非原文翻译，且在第 5 条中途截断，第 6–12 条完全没出现。点击色块可跳到对应条目。</p>
+    <div class="legend"><span class="tag ok">已覆盖（1–5）</span><span class="tag warn">缺失（6–12）</span></div>
+    <div class="cover" id="coverbar"></div>
+    <div class="table-scroll">
+      <table class="table">
+        <thead><tr><th>#</th><th>原帖主题</th><th>一句话要点</th><th>公众号</th><th>门槛 / 备注</th></tr></thead>
+        <tbody id="coverTable"></tbody>
+      </table>
+    </div>
+    <p class="small subtle">注意：LINE TODAY 等中文稿把 12 条按四组重排（它们「第 6 招」是「交出难题」），与原帖编号不同。以本页顺序为准。</p>
+  </div>
+</section>
+
+<section id="tips">
+  <div class="wrap">
+    <p class="eyebrow">逐条详解</p>
+    <h2>12 条全文对照</h2>
+    <p class="lead">每条给出原帖英文原句、中文要点、可直接照做的落地动作，以及官方文档口径下的门槛与坑。点卡片展开。</p>
+    <div class="filters" id="filters">
+      <button data-f="all" class="on">全部 12 条</button>
+      <button data-f="miss">只看缺失的 7 条</button>
+      <button data-f="cov">只看已覆盖的 5 条</button>
+      <button data-f="g_run">运行与入口</button>
+      <button data-f="g_trust">授权与托管</button>
+      <button data-f="g_delegate">委派方式</button>
+      <button data-f="g_quality">质量闭环</button>
+      <button data-f="g_context">上下文与原则</button>
+      <button data-f="g_understand">理解与协作</button>
+    </div>
+    <div id="tipList"></div>
+  </div>
+</section>
+
+<section id="mech">
+  <div class="wrap">
+    <p class="eyebrow">结构</p>
+    <h2>12 条压着三样东西</h2>
+    <p class="lead">换个分法（据 icorer 的复原），12 条其实只在回答三个问题：上下文够不够？它凭什么说做对了？人怎么从循环里退出去？</p>
+    <div class="stackviz">
+      <div class="sv-row">
+        <div class="sv-label">上下文<small>它需要什么才能做对？</small></div>
+        <div class="sv-items">
+          <span class="sv-chip"><b>1</b> Projects：庇护所</span>
+          <span class="sv-chip"><b>7</b> MCP：水源</span>
+          <span class="sv-chip"><b>8</b> 三份原则文档：宪法</span>
+        </div>
+      </div>
+      <div class="sv-row">
+        <div class="sv-label">自证<small>怎么算验过？</small></div>
+        <div class="sv-items">
+          <span class="sv-chip"><b>4</b> verify 技能：验收标准</span>
+          <span class="sv-chip"><b>10</b> 可量化目标：验到什么数字</span>
+        </div>
+      </div>
+      <div class="sv-row">
+        <div class="sv-label">无人值守<small>人怎么从循环里出去？</small></div>
+        <div class="sv-items">
+          <span class="sv-chip"><b>2</b> 云端：能跑很久</span>
+          <span class="sv-chip"><b>3</b> Auto mode：不用一路点 yes</span>
+          <span class="sv-chip"><b>5</b> Routines：活自己找上门</span>
+          <span class="sv-chip"><b>6</b> 短提示：让它自己拆</span>
+          <span class="sv-chip"><b>9</b> 自动评审：人不当瓶颈</span>
+        </div>
+      </div>
+      <div class="sv-row">
+        <div class="sv-label">另外两条<small>方向不同的一对</small></div>
+        <div class="sv-items">
+          <span class="sv-chip"><b>11</b> 讲解视频：让人读得更快</span>
+          <span class="sv-chip"><b>12</b> 放大任务：让它做得更多</span>
+        </div>
+      </div>
+    </div>
+    <div class="note warn">
+      <b>原帖里有一条明显的张力，值得记住：</b>第 9 条说人不用逐个读 diff 了，第 4 条说自证是唯一一年后仍重要的东西。
+      两者拼起来的意思是——人让出的判断权，全部押在「它真能验自己」这件事上。
+      他敢押，是因为他给 Verifier 写了技能、给了容器、给了 CI。
+    </div>
+    <div class="note">
+      <b>评论区一条高信息量补充：</b>被问该保留哪些 CLAUDE.md 和脚手架时，作者答
+      “Don’t overthink it. Start by deleting your CLAUDE.md's and other scaffolding, and turning off graph MCPs.
+      Then see how the latest model does. Introduce it back bit by bit if you see Claude making the same mistakes repeatedly.”
+      另有：CLI 时期常用 <code>/focus</code> 屏蔽中间输出；已不再手动拆独立 agent，让 Claude 自己调度。
+    </div>
+  </div>
+</section>
+
+<section id="prompt">
+  <div class="wrap">
+    <p class="eyebrow">第 6 条的实例</p>
+    <h2>坏提示 vs 好提示</h2>
+    <p class="lead">原帖逐字给出的对照。坏提示把流程切成四步、还让人当中转；好提示一句话给终点和纪律。</p>
+    <div class="compare">
+      <div class="pane bad">
+        <h4>Bad prompt</h4>
+        <p>“audit every unit test in tests/unit/ and run them 5 times to find flaky tests. record results in results.txt. then start a new agent to check each result. then give me the list so I can confirm and tell you which tests to fix.”</p>
+      </div>
+      <div class="pane good">
+        <h4>Good prompt</h4>
+        <p>“fix the root causes for all our flakies. use the data from ci to find flakes. be exhaustive. do it weekly.”</p>
+      </div>
+    </div>
+    <p>好提示只留四件事，加上护栏就是六件：</p>
+    <div class="table-scroll">
+      <table class="table">
+        <thead><tr><th>要素</th><th>例句</th></tr></thead>
+        <tbody>
+          <tr><td>目标</td><td>修掉所有 flaky 测试的根因</td></tr>
+          <tr><td>数据来源</td><td>用 CI 的数据来定位</td></tr>
+          <tr><td>标准</td><td>要彻底（be exhaustive）</td></tr>
+          <tr><td>频率</td><td>每周做一次</td></tr>
+          <tr><td>绝不能发生</td><td>不要为了让数字好看而删功能</td></tr>
+          <tr><td>怎么算完成</td><td>所有 flaky 测试连续一周全绿</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small subtle">简短 ≠ 含糊：该交代的约束照写，可以不说的步骤删掉。</p>
+
+    <h3 style="margin-top:34px">第 4 条：verify 技能长什么样</h3>
+    <p class="lead">原帖贴出的 SKILL.md 骨架只有三步，关键在「试着把改动弄坏」。</p>
+<pre><code>---
+name: verify
+description: "Check a change to the Claude Code CLI by running the built CLI and trying to break it.
+              Use before shipping any change to what the CLI does, but not for docs or tests alone."
+user-invocable: true
+---
+
+1. 构建：bun run build
+2. 实际运行，并试着把改动弄坏：
+   用一条 workflow 找边界情况 —— 奇数输入、超大输入、
+   中途按 Escape、同一件事做两次、--resume、--p、把这个 flag 关掉
+3. 说你跑了什么、它显示了什么；
+   如果没构建起来或者没启动，把错误给出来</code></pre>
+    <p class="small subtle">放在对应目录的 <code>.claude/skills/</code> 下，可以有多个、可以嵌套，Claude 会按场景挑对的那个；子目录里的技能会在该目录文件首次被读写时加载，所以一个仓库里的 web 应用和移动端可以各有一份。</p>
+  </div>
+</section>
+
+<section id="fix">
+  <div class="wrap">
+    <p class="eyebrow">口径修正</p>
+    <h2>公众号 5 处需要打折</h2>
+    <p class="lead">原帖是「个人用法分享」，不是官方最佳实践；门槛与计费以官方文档为准，产品政策几周就可能变。</p>
+    <div class="fix">
+      <div class="fix-item">
+        <div class="cell a"><div class="lab">公众号说法</div>Auto mode「免费、默认包含在所有套餐」</div>
+        <div class="cell b"><div class="lab">文档口径</div>v2.1.283+ 起为终端/VS Code 交互会话默认权限模式；<b>Claude Code 自发分类器请求在 Enterprise 及 API/Bedrock/Vertex 等计费账号上计入 token 用量</b>；管理员可关闭。它是权限系统之后的第二道闸，不是安全担保。</div>
+      </div>
+      <div class="fix-item">
+        <div class="cell a"><div class="lab">公众号说法</div>「Routines」做每周维护</div>
+        <div class="cell b"><div class="lab">文档口径</div>官方已改名 <b>scheduled tasks / 云端定时任务</b>；研究预览；从同一订阅额度扣费，另有每小时限额；<code>/schedule</code> 需 claude.ai 订阅登录，API key 不行；入口仍保留 <code>claude.ai/code/routines</code>。</div>
+      </div>
+      <div class="fix-item">
+        <div class="cell a"><div class="lab">公众号说法</div>「5% 用 Slack Tag」「Projects 兜底」</div>
+        <div class="cell b"><div class="lab">文档口径</div>Projects 仍是 <b>public beta</b>（Pro/Max/Ultra/Team/Enterprise，部分 Team/Enterprise 需管理员开启）；<b>Claude Tag 只对 Team/Enterprise 且走第一方服务开放</b>——个人套餐用不了这条。生产用云端会更快撞到用量上限。</div>
+      </div>
+      <div class="fix-item">
+        <div class="cell a"><div class="lab">公众号说法</div>「Desktop 内置 iOS 模拟器」用来验证</div>
+        <div class="cell b"><div class="lab">文档口径</div>该面板需要<b>本地会话</b> + macOS 15+ / Desktop v1.24012.0+ / Xcode 与 iOS 平台；但也有来源称作者在评论区说过云端同样能跑模拟器——<b>口径存在冲突，以你账号界面为准</b>。</div>
+      </div>
+      <div class="fix-item">
+        <div class="cell a"><div class="lab">公众号说法</div>「95% 在 Projects，5% 在 Tag」</div>
+        <div class="cell b"><div class="lab">文档口径</div>作者自报，<b>没有给出统计口径</b>（不是工时、任务数或代码量的比例）。只能当方向，不能当指标。</div>
+      </div>
+    </div>
+    <p class="small subtle">另有单源数字，仅供参考、未与原文核对：「1,053 名付费测试者 / 人工拦下 13.6% 危险指令 vs 自动模式 89%」、「13.1M 浏览」「Code Review 约 $15–25/次」。</p>
+  </div>
+</section>
+
+<section id="plan">
+  <div class="wrap">
+    <p class="eyebrow">落地路径</p>
+    <h2>按成本从低到高</h2>
+    <p class="lead">不必一次全上。前四步零门槛、零成本，收益已经占大头。</p>
+    <ol class="steps">
+      <li><div><b>第 6 条：改写下一个提示词</b><span class="cost">成本：0 · 今天就能做</span><br>目标 + 数据来源 + 标准 + 频率，把规定步骤的句子删掉。</div></li>
+      <li><div><b>第 4 条：给一个常改的功能写 verify 技能</b><span class="cost">成本：0–低 · 一份文件</span><br>至少写清「怎么算通过」；有测试环境就写成可执行步骤。</div></li>
+      <li><div><b>第 8 条：先写一页 <code>docs/SECURITY.md</code></b><span class="cost">成本：0 · 一页纸</span><br>写清你防什么、不防什么。缺威胁模型时模型会过度保守。</div></li>
+      <li><div><b>第 7 条：接一个「Claude 老在问」的系统</b><span class="cost">成本：低 · 只读优先</span><br>先接日志或工单；开了 auto mode 后更要收紧权限。</div></li>
+      <li><div><b>第 10 条：挑一个指标，给出数字</b><span class="cost">成本：低 · 需要能测量</span><br>例如「P90 CI 时间」。数字 + 测量手段 + 持续迭代，缺一不可。</div></li>
+      <li><div><b>第 5 条：把每周重复的维护活排进定时任务</b><span class="cost">成本：低 · 扣订阅额度</span><br>例如每周清死代码或修 flaky 测试。先手动跑稳再排期。</div></li>
+      <li><div><b>第 9 条：下一个分支先跑 <code>/code-review medium</code></b><span class="cost">成本：中 · 会话内任意套餐</span><br>托管版 Code Review / PR Steward 限 Team/Enterprise 且按量计费。</div></li>
+      <li><div><b>第 2、3、1 条：长任务上云、开 Auto mode、用 Projects</b><span class="cost">成本：高 · 换套餐与用量</span><br>等任务多到「切窗口」成为负担时再做这一步更划算。</div></li>
+      <li><div><b>第 12 条：始终保留这条习惯</b><span class="cost">成本：0 · 但需要敢放手</span><br>每次把要求放大一档；做不到就一两个月后再试。</div></li>
+    </ol>
+    <div class="note">
+      <b>如果只带走三句话：</b>
+      ① 先给验收标准，再谈执行；② 说目标，不写死步骤；③ 把常用资料和工具接进对话，让它看到你看到的东西。
+    </div>
+  </div>
+</section>
+
+<section id="src">
+  <div class="wrap">
+    <p class="eyebrow">方法与来源</p>
+    <h2>这份对照是怎么来的</h2>
+    <p class="lead">
+      原帖在 X 上需登录，无法直接抓取正文。本页 12 条的英文原句取自 icorer 的逐条复原帖（其声明「英文原话照抄」并给出原帖链接），
+      并与 ExplainX、LINE TODAY、claude-cn、gptclub、goremy、ai-board 六家来源交叉核对：主题、顺序、示例均一致。
+      门槛与计费信息取自 ExplainX 与 gptclub 对 Anthropic 官方文档的核对（截至 2026-12-24/25）。
+    </p>
+    <ul>
+      <li>原帖：Boris Cherny《This is how I use Claude Code today》，X 串帖，2026-12-23 19:36 UTC — <a href="https://x.com/bcherny/status/2135821781680509089" target="_blank" rel="noopener">x.com/bcherny/status/2135821781680509089</a></li>
+      <li>对照文章：<a href="https://mp.weixin.qq.com/s/7Ya6AFgXBQJ7lh5z366svA" target="_blank" rel="noopener">mp.weixin.qq.com/s/7Ya6AFgXBQJ7lh5z366svA</a>（苏哲技术管理咨询，2026-12-25，CY 编译）</li>
+      <li>逐条复原（含英文原句）：<a href="https://icorer.com/icorer_blog/posts/ai/boris-claude-code-12" target="_blank" rel="noopener">icorer.com</a></li>
+      <li>12 条 + 文档核对：<a href="https://explainx.ai/blog/boris-cherny-how-i-use-claude-code-12-tips-december-2026" target="_blank" rel="noopener">explainx.ai</a></li>
+      <li>逐条门槛与计费：<a href="https://www.gptclub.ai/claude-code-founder-12-practices-cloud" target="_blank" rel="noopener">gptclub.ai</a></li>
+      <li>繁体整理（含操作方式）：<a href="https://today.line.me/tw/v3/article/peMol0w" target="_blank" rel="noopener">LINE TODAY</a> · <a href="https://www.claude-cn.org/posts/claude-code-boris-cherny-workflow-late-2026" target="_blank" rel="noopener">claude-cn.org</a></li>
+      <li>非开发者视角与无障碍步骤：<a href="https://ai-board.studio/en/blog/boris-cherny-claude-code-tips" target="_blank" rel="noopener">ai-board.studio</a> · <a href="https://goremy.ai/blog/articles/boris-cherny-claude-code-12-tips" target="_blank" rel="noopener">goremy.ai</a></li>
+    </ul>
+    <p class="small subtle">本页为个人学习整理，非官方最佳实践。数字、门槛与功能状态可能随产品更新变化，执行前请以官方文档和你账号里的实际界面为准。</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="small">12 条里没有一条是提示词技巧。全是把某件本来靠人的事，改成了靠机制的事。</p>
+  </div>
+</footer>
+
+<script>
+const tips = [
+  {
+    n:1, cov:true, groups:["g_run"], title:"95% 的活在 Projects，5% 在 Slack 的 Tag",
+    tag:"运行与入口", gate:"Projects 公测；Tag 仅 Team/Enterprise",
+    en:"I do 95% of my work in Projects, and 5% in Tag … I work on a few Projects at a time, and I give them big tasks (like \"build a local egress proxy\"). Claude then orchestrates subagents to do the work, and bubbles up to me when it needs help.",
+    points:[
+      "旧法：一堆终端标签页、同一仓库检出多份，来回切换只为不让 Claude 阻塞——他自己评价为「注意力被打碎，时间花在切标签上」。",
+      "新法：同时开几个 Project，每个丢一件大活；Claude 自行编排子代理，需要人拍板才冒泡上来。",
+      "一次会话能干的活比单个对话多，所以不用频繁去解阻塞。"
+    ],
+    do:[
+      "在 Claude 桌面端 Code 标签页建 Project；处理代码要先推 GitHub 并装 Claude GitHub App。",
+      "不写代码也能用（官方例子：上传客服记录，让它找出最常见的 10 种串接错误）。",
+      "Overview 面板会汇总哪些跑完了、哪些 PR 等着你看。"
+    ],
+    note:"Threads 会各自拿一份仓库副本和分支，共用项目记忆；并行线程共用你的套餐额度，Pro 套餐尤其容易撞上限。没用 Projects 时用 Slack 的 Tag；他也说同事里很多人仍偏爱 CLI，没有放之四海的做法。"
+  },
+  {
+    n:2, cov:true, groups:["g_run"], title:"全部跑在云端",
+    tag:"运行与入口", gate:"需连 GitHub；计入套餐用量，无单独 VM 费",
+    en:"Two years ago, the magic of Claude Code was that it ran locally. But over time, I hit a bunch of pain points: I had to keep my laptop open, I had to maintain multiple local checkouts and remember to clean up old git worktrees, I had to deal with my laptop crashing from too many parallel tsc's. About six months ago I switched all my work to running in the cloud and haven't looked back.",
+    points:[
+      "三个旧痛点：笔记本得开着；多份本地检出要维护、worktree 要记得清；并行跑几个 tsc 就把机器搞崩。",
+      "迁云后一次性配好，Claude 能连着跑几小时、几天、几周没人看着。",
+      "本地只留给本机专属的活：调慢的 Wi-Fi、清硬盘。"
+    ],
+    do:[
+      "先连 GitHub（Claude GitHub App 或 /web-setup），开新会话时把环境从 Local 改成 Cloud；终端里对应 <code>claude --cloud \"任务\"</code>。",
+      "云虚拟机会克隆当前目录的远端和分支——本地有提交要先 push。",
+      "提前配好依赖、环境变量、密钥、网络访问与连接器。"
+    ],
+    note:"可用范围 Pro/Max/Ultra/Team 与含 Claude Code 席位的 Enterprise；第三方 provider、零数据保留（ZDR）与客户自管密钥（CMEK）组织用不了云端会话。"
+  },
+  {
+    n:3, cov:true, groups:["g_trust"], title:"全部用 Auto mode",
+    tag:"授权与托管", gate:"默认开启，但企业/API 账号的分类器请求计 token",
+    en:"If you get tired of clicking yes, yes, yes when Claude asks you whether it can run a command, auto mode is the answer. It uses a second Claude to decide whether or not a tool call should be allowed. It also gets smarter the more you use it. When auto mode does block something it shouldn't have, run /permissions to tell auto mode to allow it this time, or every time going forward.",
+    points:[
+      "判定的不是规则表，是第二个 Claude（默认分类器为 Sonnet 5）。",
+      "误拦可以用 /permissions 变成经验：本次放行或以后一律放行。",
+      "它只在权限系统之后加一道闸，不改变你原来的权限边界。"
+    ],
+    do:[
+      "终端按 Shift+Tab 切到 Auto，桌面端从模式菜单选 Auto。",
+      "要推送到公司组织、写团队云存储桶，先在 autoMode 设置里声明可信环境。",
+      "只在可回滚的场景（分支、沙箱、数据副本）全开；不可撤销的地方仍要人工复核。"
+    ],
+    note:"Anthropic 数据：97% 的提示最终都被人工批准，多数人几乎看到就点同意；有转述称人工只拦下 13.6% 危险指令、自动模式拦下 89%（单源，未与原文核对）。官方也强调它不保证安全。"
+  },
+  {
+    n:4, cov:true, groups:["g_quality"], title:"给它一条验证自己的路",
+    tag:"质量闭环", gate:"内置 /verify；iOS 模拟器面板需本地会话",
+    en:"This might be the one tip that is still as relevant today as it was a year ago. It's super important that Claude has a way to test its work end-to-end … The best way to do this is to create a skill called \"verify\" with instructions. Put the skill in the relevant .claude/skills/ folder. You can have as many of these as you want in your codebase, and they can even nest.",
+    points:[
+      "三条载体：桌面端内置 iOS 模拟器、Claude Chrome 扩展（自己点网站）、拉起服务的 Docker 容器。",
+      "能自己验，Claude 才能发现 bug、测边界情况、修视觉偏差。",
+      "12 条里唯一被作者点名「一年后仍同样重要」的一条。"
+    ],
+    do:[
+      "写 <code>.claude/skills/verify/SKILL.md</code>：构建 → 实际运行并试着把改动弄坏 → 报告你跑了什么、看到什么。",
+      "可以放多个、按目录嵌套；Claude 会按场景挑对的那一个。",
+      "文档里的 /run、/verify 已内置；v2.1.286 起会话开始时已有名为 verify 或 simplify 的技能，提交前会自动跑它（纯文档/测试改动除外）。"
+    ],
+    note:"作者在回复里补：通常一份 verify.md 就够了，再让 Claude 用 workflow 按这份清单检查边界情况。注意：弱检查会让错误结果蒙混过关——把「怎么才算过」锚在一个你信得过的参照物上（对账报表、日志请求），而不是锚在模型自己的断言上。"
+  },
+  {
+    n:5, cov:true, groups:["g_trust"], title:"大量使用例行任务（Routines）",
+    tag:"授权与托管", gate:"已改名 scheduled tasks；研究预览；扣订阅额度",
+    en:"Routines are a way for Claude to do work on a schedule, without you having to check in. … To start a routine, just ask Claude or Tag. You don't have to spend a long time crafting the perfect prompt – Claude will get what you mean.",
+    points:[
+      "他每周的维护清单：删死代码、fuzz 找崩溃、把已上线的实验内联、修 flaky 测试、优化 CI 速度、减包体积、同步文档。",
+      "全是维护性、全是「不做不会立刻出事、做了长期省事」的活。",
+      "起一个例行活直接跟它说就行，不用憋提示词。"
+    ],
+    do:[
+      "入口：<code>claude.ai/code/routines</code>、桌面端 Code 标签的 Scheduled、CLI 里 <code>/schedule</code>，或直接对 Claude / Tag 说。",
+      "因为会自动跑，所以必须写清「做什么」和「怎样才算完成」。",
+      "本地定时任务只在桌面端开着且机器醒着时才跑；放云端才可靠。"
+    ],
+    note:"官方现称「云端定时任务 / scheduled tasks」，旧名 routines 只残留在部分入口；从同一订阅额度扣费，并有每小时限额（账户级 100 次/小时，单任务 30 次/小时）。如果任务可预测且不需要 agent 能力，用普通代码 + Modal/Trigger.dev 更省额度。"
+  },
+  {
+    n:6, cov:false, groups:["g_delegate"], title:"说你要什么，别规定步骤",
+    tag:"委派方式", gate:"任意套餐可用；零成本",
+    en:"With older models you had to tell Claude exactly what you want, step by step, and to monitor progress carefully … Nowadays, just give Claude a high level prompt the way you would a coworker.",
+    points:[
+      "老模型要你逐步交代并紧盯；现在像给同事派活一样给高层目标就行。",
+      "他的坏提示把流程切成四步、还让人当中转；好提示一句话给终点和纪律。",
+      "更短的交待同时换来更宽的解空间和更省的上下文。"
+    ],
+    do:[
+      "好提示只留四件事：目标、数据来源、标准（要彻底）、频率（每周做一次）。",
+      "再加两条护栏：绝不能发生什么、怎么判断已完成。",
+      "审一遍提示：哪句是在规定「怎么做」，就删掉哪句。"
+    ],
+    note:"简短 ≠ 含糊：该交代的约束照写。第三方实测显示，只给目标的提示成本约为逐步长提示的一半量级——省的不只是字，还有反复来回的上下文。"
+  },
+  {
+    n:7, cov:false, groups:["g_context"], title:"给它工具和 MCP",
+    tag:"上下文与原则", gate:"任意套餐；注意最小权限",
+    en:"Often when Claude makes the wrong call or isn't looking at the big picture, it's because it doesn't have enough context. In each case, I ask: what is the context Claude would have needed to do this better? … I've ended up with a few MCPs that Claude Code has access to in every session: Github, Datadog, Slack, BigQuery, Google Docs, and a few others.",
+    points:[
+      "判断错、看不到全貌，多半是上下文不够，而不是能力不够。",
+      "固定自问：「它需要什么上下文，才能把这件事做对？」",
+      "常驻 MCP：GitHub、Datadog、Slack、BigQuery、Google Docs 等——给它的不是更多工具，是和我一样的视野。"
+    ],
+    do:[
+      "列出你做决定前必看的 3–4 个系统（共享盘、工单、报表、文档），接进来。",
+      "只接任务需要的；数据类工具优先只读，尤其开了 auto mode 时。",
+      "接入前审查每个 server 能读到什么、写了什么。"
+    ],
+    note:"如果 Claude 够不着这些系统，你就成了中间人——它做不了你做得了的事。"
+  },
+  {
+    n:8, cov:false, groups:["g_context"], title:"把产品原则、设计原则、威胁模型写进仓库",
+    tag:"上下文与原则", gate:"任意套餐；与 CLAUDE.md 分工不同",
+    en:"I have started experimenting with putting these in my repos: docs/PRODUCT.md, docs/DESIGN.md, docs/SECURITY.md … so that the model does things our way rather than the way it assumes a product should work. Threat models are especially useful, since without them, Claude can assume the worst and be overly conservative.",
+    points:[
+      "三份文件让模型按你的方式做，而不是按它以为「产品应该怎么做」的方式做。",
+      "作者认为威胁模型最有用：没有它，Claude 会往最坏处假设、变得过度保守。",
+      "这是他自述较新的一个习惯。"
+    ],
+    do:[
+      "<code>docs/PRODUCT.md</code>：产品原则与取舍标准。",
+      "<code>docs/DESIGN.md</code>：视觉与交互规则。",
+      "<code>docs/SECURITY.md</code>：你的威胁模型——写清防什么、也写清不防什么。",
+      "与 CLAUDE.md 分开：后者放命令与约定，前三份放价值判断与边界。"
+    ],
+    note:"模型不是被说服的，是被喂的——把「我们这儿的常识」变成文件，它才知道该往哪边取舍。"
+  },
+  {
+    n:9, cov:false, groups:["g_quality"], title:"评审、stewarding、审批都自动化",
+    tag:"质量闭环", gate:"会话内任意套餐；托管版仅 Team/Enterprise，按量计费",
+    en:"At Anthropic, most of our code reviews, stewarding (fixing tests and builds and resolving review comments so that a PR can land), and PR approvals are done by Claude. This not only reduces the review burden for people, but somewhat surprisingly, it also improves reliability and quality … Personally I run all my reviews in CI.",
+    points:[
+      "他称不只是减负，可靠性和质量反而上升，因为 Claude 的评审比人更细。",
+      "stewarding = 修测试和构建、把评审意见处理掉，好让 PR 能落地。",
+      "力度可选：<code>/code-review medium</code>，想便宜快速用 low；他本人全部放 CI。"
+    ],
+    do:[
+      "会话里跑 <code>/code-review medium</code>，或把审查全放进 CI。",
+      "仍按风险分层授权：低风险变更通过自动审查与安全检查可免人工，中风险 1 人、高风险 2 人，<b>agent 的批准不算作人的批准</b>。",
+      "团队场景可评估 GitHub Code Review 应用与 PR Steward（仅 Team/Enterprise）。"
+    ],
+    note:"代价也要知道：被问「你还逐个读 diff 吗」，他答 “Not in a while”。托管版按 usage credits 计费（另有单源称约 $15–25/次）；ZDR/HIPAA 配置不可用；<code>/steward</code> 在自己会话里以本人身份运行、扣本人用量。Anthropic 自报：2026 年 6–9 月合并 PR 量增加逾一倍、事后撤回率下降逾四成。"
+  },
+  {
+    n:10, cov:false, groups:["g_quality"], title:"用 Claude 优化一切",
+    tag:"质量闭环", gate:"无特殊套餐；必须配合第 4 条",
+    en:"Since Opus 4.8, I've found Claude to be excellent at optimization. I use this all over the place, from speeding up CI time, to reducing bundle sizes, to improving product performance. It's especially important to combine this with #4, so Claude can profile and test its work end to end.",
+    points:[
+      "三个场景：CI 提速、减包体积、提产品性能。",
+      "关键在后半句：必须和第 4 条结合，它才能 profile 并端到端测自己的改动。",
+      "他的两个原句例子形状一样：一个可测的数字 + 一个持续调的要求。"
+    ],
+    do:[
+      "「optimize 90th percentile ci time to be &lt;5 mins, and keep tuning it weekly」",
+      "「make it so when I click the blue button the page loads in &lt;500ms. keep iterating and testing till you hit that」",
+      "自己加护栏：测试必须继续通过；不得靠删功能来达标。"
+    ],
+    note:"优化不是「帮我弄快点」，是给一个目标数值，再给它测量的能力和时间。"
+  },
+  {
+    n:11, cov:false, groups:["g_understand"], title:"要解释性视频和 artifact",
+    tag:"理解与协作", gate:"artifacts 任意套餐；视频模板可能需 Team/Enterprise（单源）",
+    en:"When I work in new codebases or have Claude build complex systems, I like using interactive artifacts and videos to get a high level understanding of the code … It feels like pairing with someone on a whiteboard. I can ask follow-up questions so Claude can explain tradeoffs, key decisions, core systems, etc.",
+    points:[
+      "新代码库或刚搭完的复杂系统，先要一份交互式讲解来建立高层理解。",
+      "像和同事在白板前讨论：可以追问权衡、关键决策、核心系统。",
+      "他也把这些 artifact 直接附进 code review，和同事讨论技术设计。"
+    ],
+    do:[
+      "具体尝试：让它做「一页纸的请求路径图，每个框链接到实现它的文件」，然后自己打开其中两个文件核对图是否属实。",
+      "把讲解产物附进 PR，评审时先看讲解再看 diff。",
+      "他贴的示例视频 16.6 秒、1920×1080。"
+    ],
+    note:"这把「读代码」的入口从「从第一行往上读」改成「先问一遍，再挑着读」。"
+  },
+  {
+    n:12, cov:false, groups:["g_delegate"], title:"专挑你觉得太难的事交给它",
+    tag:"委派方式", gate:"无门槛；预期一部分会失败",
+    en:"Ok, final tip, and this is one I think people get wrong the most … The kind of work you can ask Opus 5.6 for looks nothing like the small tasks that Opus 4 could do. The next time you prompt Claude, try to ask it for an even bigger version of what you want it to do.",
+    points:[
+      "他认为这是最多人做错的一条：很多人还停在刚入门时的用法。",
+      "模型每隔几个月跨一档（Opus 4 的小任务 → Opus 5.6 能接的活），但人的下指令方式没跟着升级。",
+      "做法很简单：每次把要求放大一档。"
+    ],
+    do:[
+      "别只修一个测试 → 修好全部并保持常绿。",
+      "别只修一个 bug → 盯住反馈队列，逐个复现、修复、验证。",
+      "别只搭系统一小块 → 设计并实现整套，关键架构决策拉你进来。",
+      "做不了就记下来，一两个月后再试。"
+    ],
+    note:"原文收尾：“And if Claude can't do it yet, just try again in a month or two. You might be pleasantly surprised.” 这条没有机制，是一条习惯。"
+  }
+];
+
+const covTable = [
+  ["1","95% 在 Projects，5% 在 Slack Tag","少数几个 Project 并行下发大任务，Claude 编排子代理，需要拍板才回来问","Projects 公测；Tag 仅 Team/Enterprise"],
+  ["2","全部跑在云端","约半年前全部迁云，可无人值守跑数小时到数周","需连 GitHub；扣套餐额度"],
+  ["3","全部开 Auto mode","第二个 Claude 判断工具调用是否放行，误拦用 /permissions","「免费」口径比原帖窄"],
+  ["4","给它一条验证自己的路","端到端自检；.claude/skills/verify/ 的 verify skill，可多个可嵌套","iOS 模拟器面板需本地会话"],
+  ["5","大量使用 Routines 做周度维护","删死代码、fuzz、内联实验、修 flaky、优化 CI、减包体、同步文档","已改名 scheduled tasks；研究预览"],
+  ["6","说目标，不规定步骤","说清目标、数据来源、标准、频率，方法让它自己找","任意套餐"],
+  ["7","给它工具和 MCP","判断错多半是缺上下文；常驻 GitHub、Datadog、Slack、BigQuery、Google Docs","最小权限；数据类只读"],
+  ["8","把原则与威胁模型写进仓库","docs/PRODUCT.md、DESIGN.md、SECURITY.md；威胁模型尤其有用","与 CLAUDE.md 分工不同"],
+  ["9","自动化评审、PR 维护与审批","内部多数 review/stewarding/approval 已交给 Claude；/code-review medium","托管版仅 Team/Enterprise，按量计费"],
+  ["10","给数字，让它持续优化","P90 CI < 5 分钟、点按钮后加载 < 500ms","必须配合第 4 条"],
+  ["11","要交互式 artifact 和讲解视频","陌生仓库先要一段能追问的讲解；也附进 code review","视频模板或需 Team/Enterprise（单源）"],
+  ["12","交出「你觉得太难」的任务","每次把要求放大一档；做不到一两个月后再试","无门槛；预期部分失败"]
+];
+
+const coverbar = document.getElementById('coverbar');
+const coverTable = document.getElementById('coverTable');
+const tipList = document.getElementById('tipList');
+
+covTable.forEach(function(row){
+  const covered = Number(row[0]) <= 5;
+  const b = document.createElement('button');
+  b.className = covered ? 'c' : 'm';
+  b.type = 'button';
+  b.textContent = row[0];
+  b.setAttribute('aria-label', '第 ' + row[0] + ' 条：' + row[1]);
+  b.addEventListener('click', function(){ gotoTip(row[0]); });
+  coverbar.appendChild(b);
+
+  const tr = document.createElement('tr');
+  const tdNo = document.createElement('td');
+  tdNo.className = 'num';
+  tdNo.textContent = row[0];
+  tr.appendChild(tdNo);
+
+  const tdTopic = document.createElement('td');
+  tdTopic.textContent = row[1];
+  tr.appendChild(tdTopic);
+
+  const tdPoint = document.createElement('td');
+  tdPoint.textContent = row[2];
+  tr.appendChild(tdPoint);
+
+  const tdStatus = document.createElement('td');
+  const tag = document.createElement('span');
+  tag.className = 'tag ' + (covered ? 'ok' : 'warn');
+  tag.textContent = covered ? '已覆盖' : '缺失';
+  tdStatus.appendChild(tag);
+  tr.appendChild(tdStatus);
+
+  const tdGate = document.createElement('td');
+  tdGate.textContent = row[3];
+  tr.appendChild(tdGate);
+
+  coverTable.appendChild(tr);
+});
+
+tips.forEach(function(t){
+  const el = document.createElement('article');
+  el.className = 'tip ' + (t.cov ? 'cov' : 'miss');
+  el.id = 'tip' + t.n;
+  el.dataset.group = t.groups.join(' ');
+
+  const head = document.createElement('button');
+  head.className = 'tip-head';
+  head.type = 'button';
+  head.setAttribute('aria-expanded','false');
+
+  const no = document.createElement('div');
+  no.className = 'tip-no';
+  no.textContent = t.n;
+
+  const body = document.createElement('div');
+  body.className = 'tip-t';
+  const h3 = document.createElement('h3');
+  h3.textContent = t.title;
+  body.appendChild(h3);
+  const meta = document.createElement('div');
+  meta.className = 'tip-meta';
+  const g = document.createElement('span');
+  g.className = 'tag acc';
+  g.textContent = t.tag;
+  meta.appendChild(g);
+  const s = document.createElement('span');
+  s.className = 'tag ' + (t.cov ? 'ok' : 'warn');
+  s.textContent = t.cov ? '公众号已覆盖' : '公众号缺失';
+  meta.appendChild(s);
+  const gate = document.createElement('span');
+  gate.className = 'tag';
+  gate.textContent = t.gate;
+  meta.appendChild(gate);
+  body.appendChild(meta);
+
+  const chev = document.createElement('div');
+  chev.className = 'tip-chev';
+  chev.textContent = '▶';
+
+  head.appendChild(no); head.appendChild(body); head.appendChild(chev);
+
+  const detail = document.createElement('div');
+  detail.className = 'tip-body';
+
+  const q = document.createElement('div');
+  q.className = 'quote en';
+  q.textContent = '“' + t.en + '”';
+  detail.appendChild(q);
+
+  const h4a = document.createElement('h4');
+  h4a.textContent = '要点';
+  detail.appendChild(h4a);
+  const ul1 = document.createElement('ul');
+  t.points.forEach(function(p){ const li = document.createElement('li'); li.innerHTML = p; ul1.appendChild(li); });
+  detail.appendChild(ul1);
+
+  const h4b = document.createElement('h4');
+  h4b.textContent = '怎么落地';
+  detail.appendChild(h4b);
+  const ul2 = document.createElement('ul');
+  t.do.forEach(function(p){ const li = document.createElement('li'); li.innerHTML = p; ul2.appendChild(li); });
+  detail.appendChild(ul2);
+
+  const h4c = document.createElement('h4');
+  h4c.textContent = '门槛 / 注意';
+  detail.appendChild(h4c);
+  const p3 = document.createElement('p');
+  p3.className = 'muted';
+  p3.innerHTML = t.note;
+  detail.appendChild(p3);
+
+  head.addEventListener('click', function(){
+    const open = el.classList.toggle('open');
+    head.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+  el.appendChild(head); el.appendChild(detail); tipList.appendChild(el);
+});
+
+function gotoTip(n){
+  const el = document.getElementById('tip' + n);
+  if (!el) return;
+  if (!el.classList.contains('open')) el.querySelector('.tip-head').click();
+  el.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+document.getElementById('filters').addEventListener('click', function(ev){
+  const btn = ev.target.closest('button[data-f]');
+  if (!btn) return;
+  document.querySelectorAll('#filters button').forEach(function(b){ b.classList.remove('on'); });
+  btn.classList.add('on');
+  const f = btn.dataset.f;
+  document.querySelectorAll('.tip').forEach(function(el){
+    let show = true;
+    if (f === 'miss') show = !el.classList.contains('cov');
+    else if (f === 'cov') show = el.classList.contains('cov');
+    else if (f !== 'all') show = el.dataset.group.split(' ').indexOf(f) !== -1;
+    el.classList.toggle('hidden', !show);
+  });
+});
+
+const tocLinks = Array.prototype.slice.call(document.querySelectorAll('nav.toc a'));
+const sections = tocLinks.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+function onScroll(){
+  const pos = window.scrollY + 120;
+  let active = 0;
+  sections.forEach(function(s, i){ if (s && s.offsetTop <= pos) active = i; });
+  tocLinks.forEach(function(a, i){ a.classList.toggle('on', i === active); });
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+</script>
+</body>
+</html>

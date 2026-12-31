@@ -22,7 +22,8 @@
 personal-homepage/
 ├── index.html          # 页面结构（占位内容已用 TODO 标注）
 ├── reading/
-│   └── how-to-read-a-book.html  # 读书笔记：《如何阅读一本书》精华总结（单文件、可交互）
+│   ├── how-to-read-a-book.html  # 读书笔记：《如何阅读一本书》精华总结（单文件、可交互）
+│   └── claude-code-12-tips.html # 学习笔记：Claude Code 12 条实践 · 完整对照（单文件、可交互）
 ├── .nojekyll           # 跳过 GitHub Pages 的 Jekyll 处理
 └── assets/
     ├── css/style.css   # 全部样式（设计 Token 在文件开头，改主题色从这里入手）
@@ -34,6 +35,7 @@ personal-homepage/
 ## 📚 读书笔记
 
 - **[《如何阅读一本书》精华总结](https://konglingllq.github.io/reading/how-to-read-a-book.html)** —— 四层阅读法、分析阅读 15 条规则、四周学习路径与自测清单；单文件 HTML，无外部依赖，可离线打开。
+- **[Claude Code 12 条实践 · 完整对照](https://konglingllq.github.io/reading/claude-code-12-tips.html)** —— Boris Cherny 的 12 条实践逐条对照（英文原句、要点、落地建议），含提示词对照与来源索引；单文件 HTML，无外部依赖。
 
 ## 🚀 部署到 GitHub Pages
 
